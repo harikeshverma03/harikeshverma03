@@ -1,31 +1,28 @@
-// frontend/app/layout.tsx
+import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import Nav from "../components/Nav";
+import Footer from "../components/Footer";
 
-import './globals.css'
-import Link from 'next/link'
+export const metadata: Metadata = {
+  title: "Harikesh Verma — Engineer & Researcher",
+  description:
+    "Portfolio of Harikesh Verma: software engineering, machine learning research, distributed systems and cloud-native infrastructure.",
+};
 
-export const metadata = {
-  title: 'Harikesh Verma',
-  description: 'Personal Portfolio',
-}
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#07090f",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="bg-gray-900 text-white font-sans">
-        <nav className="flex justify-between items-center p-4 bg-gray-800 shadow-md">
-          <div className="text-xl font-bold">Harikesh Verma</div>
-          <div className="space-x-4">
-            <Link href="/">Home</Link>
-            <Link href="/publications">Publications</Link>
-            <Link href="/metrics">Metrics</Link>
-            <Link href="/projects">Projects</Link>
-            <Link href="/services">Services</Link>
-            <a href="https://github.com/harikeshverma03/" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href="https://www.linkedin.com/in/harikeshverma03/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          </div>
-        </nav>
-        <main className="p-6">{children}</main>
+      <body className="min-h-screen font-sans">
+        <Nav />
+        <main className="container-page pt-12 sm:pt-16">{children}</main>
+        <Footer />
       </body>
     </html>
-  )
+  );
 }

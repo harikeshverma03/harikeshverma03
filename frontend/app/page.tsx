@@ -1,41 +1,72 @@
-"use client";
-import React from "react";
+import Link from "next/link";
+import { publications, scholarStats, SCHOLAR_URL } from "../lib/data";
+
+const skills = ["Distributed systems", "Cloud-native infra", "Go", "TypeScript", "Machine learning", "Deep learning", "Docker", "Next.js"];
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-gradient-to-tr from-slate-100 to-slate-200 p-8">
-      <div className="max-w-4xl mx-auto text-center">
+    <div className="space-y-16 sm:space-y-24">
+      <section className="flex flex-col-reverse items-start gap-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="max-w-xl">
+          <span className="chip mb-5">Engineer · Researcher · AI enthusiast</span>
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-6xl">
+            Hi, I&apos;m <span className="bg-gradient-to-r from-accent to-accent-alt bg-clip-text text-transparent">Harikesh</span>.
+          </h1>
+          <p className="mt-5 text-base leading-relaxed text-slate-400 sm:text-lg">
+            I build scalable systems and do machine-learning research. I work at the intersection of
+            software engineering and ML to solve real-world problems, from cloud-native infrastructure
+            to deep learning for materials and energy.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/publications" className="btn-primary">View publications</Link>
+            <a href="mailto:harikeshverma03@gmail.com" className="btn-ghost">Get in touch</a>
+          </div>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/profile.jpg"
           alt="Harikesh Verma"
-          className="mx-auto rounded-full w-48 h-48 shadow-lg mb-6"
+          width={176}
+          height={176}
+          className="h-32 w-32 rounded-full object-cover ring-2 ring-accent/40 ring-offset-4 ring-offset-ink-950 sm:h-44 sm:w-44"
         />
-        <h1 className="text-5xl font-extrabold mb-2 text-gray-800">
-          Harikesh Verma
-        </h1>
-        <p className="text-xl text-gray-600 mb-4">
-          Engineer, researcher, student, AI enthusiast
-        </p>
+      </section>
 
-        <p className="text-lg text-gray-700 mb-8">
-          I am passionate about building scalable systems, AI research, distributed systems, and modern cloud-native infrastructure. Always exploring the intersection of software engineering and machine learning to solve real-world problems.
-        </p>
+      <section aria-label="Research metrics" className="grid grid-cols-3 gap-3 sm:gap-5">
+        {[
+          ["Citations", scholarStats.citations],
+          ["h-index", scholarStats.hIndex],
+          ["i10-index", scholarStats.i10Index],
+        ].map(([label, value]) => (
+          <div key={label} className="card text-center !p-4 sm:!p-6">
+            <div className="text-3xl font-bold text-white sm:text-4xl">{value}</div>
+            <div className="mt-1 text-xs text-slate-400 sm:text-sm">{label}</div>
+          </div>
+        ))}
+      </section>
 
-        <div className="flex flex-wrap justify-center gap-4">
-          <ContactButton href="mailto:harikeshverma03@gmail.com" label="Email" />
-          <ContactButton href="https://www.linkedin.com/in/harikeshverma03" label="LinkedIn" />
+      <section>
+        <div className="mb-6 flex items-end justify-between">
+          <h2 className="text-2xl font-bold text-white">Selected research</h2>
+          <Link href="/publications" className="text-sm text-accent hover:text-accent-soft">All →</Link>
         </div>
-      </div>
-    </main>
-  );
-}
+        <div className="grid gap-4 md:grid-cols-3">
+          {publications.map((p) => (
+            <a key={p.title} href={SCHOLAR_URL} target="_blank" rel="noopener noreferrer" className="card flex flex-col">
+              <span className="text-xs text-accent">{p.year} · {p.citations} citations</span>
+              <h3 className="mt-2 line-clamp-4 font-semibold leading-snug text-white">{p.title}</h3>
+              <p className="mt-auto pt-4 text-xs text-slate-500">{p.venue.split(",")[0]}</p>
+            </a>
+          ))}
+        </div>
+      </section>
 
-function ContactButton({ href, label }: { href: string; label: string }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer">
-      <button className="px-6 py-3 bg-blue-600 text-white rounded-full shadow hover:bg-blue-700 transition">
-        {label}
-      </button>
-    </a>
+      <section>
+        <h2 className="mb-5 text-2xl font-bold text-white">Focus areas</h2>
+        <div className="flex flex-wrap gap-2">
+          {skills.map((s) => <span key={s} className="chip">{s}</span>)}
+        </div>
+      </section>
+    </div>
   );
 }

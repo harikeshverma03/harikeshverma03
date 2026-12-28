@@ -1,30 +1,26 @@
-"use client";
-import React from "react";
+export const metadata = { title: "Services — Harikesh Verma" };
+
+const services = [
+  { title: "NAS Login", url: "https://nas.harikeshverma03.com" },
+  { title: "Media Server", url: "https://media.harikeshverma03.com" },
+  { title: "Radarr", url: "https://radarr.harikeshverma03.com" },
+  { title: "Jackett", url: "https://jackett.harikeshverma03.com" },
+  { title: "Torrent Client", url: "https://torrent.harikeshverma03.com" },
+];
 
 export default function ServicesPage() {
   return (
-    <main className="min-h-screen bg-gradient-to-tr from-slate-100 to-slate-200 p-8">
-      <div className="max-w-4xl mx-auto text-center">
-        <h1 className="text-4xl font-bold mb-8 text-gray-800">Services</h1>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <ServiceCard title="NAS Login" url="https://nas.harikeshverma03.com" />
-          <ServiceCard title="Media Server" url="https://media.harikeshverma03.com" />
-          <ServiceCard title="Radarr" url="https://radarr.harikeshverma03.com" />
-          <ServiceCard title="Jackett" url="https://jackett.harikeshverma03.com" />
-          <ServiceCard title="Torrent Client" url="https://torrent.harikeshverma03.com" />
-        </div>
+    <div>
+      <h1 className="page-title">Services</h1>
+      <p className="page-sub">Self-hosted services running on my home lab.</p>
+      <div className="mt-10 grid gap-4 sm:grid-cols-2">
+        {services.map((s) => (
+          <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="card block">
+            <h2 className="text-lg font-semibold text-white">{s.title} <span className="text-accent">↗</span></h2>
+            <p className="mt-1 break-all text-sm text-slate-500">{s.url.replace("https://", "")}</p>
+          </a>
+        ))}
       </div>
-    </main>
-  );
-}
-
-function ServiceCard({ title, url }: { title: string; url: string }) {
-  return (
-    <a href={url} target="_blank" rel="noopener noreferrer">
-      <div className="bg-gray-900 p-6 rounded-xl shadow-lg hover:scale-105 transition-transform text-left">
-        <h3 className="text-2xl font-semibold text-white mb-2">{title}</h3>
-        <p className="text-gray-300 break-all">{url}</p>
-      </div>
-    </a>
+    </div>
   );
 }

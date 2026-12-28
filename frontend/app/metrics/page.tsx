@@ -1,82 +1,84 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
-import { Chart, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend } from "chart.js";
+import { Chart, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler } from "chart.js";
 
-Chart.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend);
+Chart.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler);
 
 interface Metrics {
-  cpu_usage: number;
-  memory_used: number;
-  memory_total: number;
-  disk_used: number;
-  disk_total: number;
-  temperature: number;
-  uptime: number;
-  net_in: number;
-  net_out: number;
+  cpu_usage: number; memory_used: number; memory_total: number;
+  disk_used: number; disk_total: number; temperature: number;
+  uptime: number; net_in: number; net_out: number;
 }
 
 export default function MetricsPage() {
   const [data, setData] = useState<Metrics[]>([]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
+    const tick = () =>
       fetch("/api/metrics")
-        .then(res => res.json())
-        .then(json => setData(prev => [...prev.slice(-29), json]))
+        .then((r) => r.json())
+        .then((json) => setData((prev) => [...prev.slice(-29), json]))
         .catch(console.error);
-    }, 2000);
-
-    return () => clearInterval(interval);
+    tick();
+    const id = setInterval(tick, 2000);
+    return () => clearInterval(id);
   }, []);
 
-  const latest = data.at(-1);
+  const l = data.at(-1);
+  const gb = (n: number) => (n / 1e9).toFixed(1);
 
   return (
-    <main className="min-h-screen bg-gradient-to-tr from-slate-100 to-slate-200 p-8">
-      <h1 className="text-4xl font-bold mb-8 text-center">System Metrics</h1>
+    <div>
+      <h1 className="page-title">System Metrics</h1>
+      <p className="page-sub">Live stats from my home server, refreshed every 2 seconds.</p>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-        <Card title="CPU Usage">{latest ? `${latest.cpu_usage.toFixed(2)}%` : "Loading..."}</Card>
-        <Card title="Temperature">{latest ? `${latest.temperature.toFixed(1)}°C` : "Loading..."}</Card>
-        <Card title="Memory Usage">
-          {latest ? `${(latest.memory_used / 1e9).toFixed(2)} GB / ${(latest.memory_total / 1e9).toFixed(2)} GB` : "Loading..."}
-        </Card>
-        <Card title="Disk Usage">
-          {latest ? `${(latest.disk_used / 1e9).toFixed(2)} GB / ${(latest.disk_total / 1e9).toFixed(2)} GB` : "Loading..."}
-        </Card>
-        <Card title="Network In">{latest ? `${(latest.net_in / 1e6).toFixed(2)} MB` : "Loading..."}</Card>
-        <Card title="Network Out">{latest ? `${(latest.net_out / 1e6).toFixed(2)} MB` : "Loading..."}</Card>
-        <Card title="Uptime">{latest ? `${(latest.uptime / 60).toFixed(0)} mins` : "Loading..."}</Card>
+      <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+        <Stat label="CPU" value={l && `${l.cpu_usage.toFixed(1)}%`} />
+        <Stat label="Temperature" value={l && `${l.temperature.toFixed(1)}°C`} />
+        <Stat label="Uptime" value={l && `${Math.round(l.uptime / 60)} min`} />
+        <Stat label="Memory" value={l && `${gb(l.memory_used)} / ${gb(l.memory_total)} GB`} />
+        <Stat label="Disk" value={l && `${gb(l.disk_used)} / ${gb(l.disk_total)} GB`} />
+        <Stat label="Network ↓ / ↑" value={l && `${(l.net_in / 1e6).toFixed(1)} / ${(l.net_out / 1e6).toFixed(1)} MB`} />
       </div>
 
       {data.length > 1 && (
-        <div className="mt-10">
+        <div className="card mt-6 h-64 sm:h-80">
           <Line
+            options={{
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { display: false },
+                y: { grid: { color: "rgba(255,255,255,0.06)" }, ticks: { color: "#94a3b8" }, suggestedMin: 0, suggestedMax: 100 },
+              },
+            }}
             data={{
-              labels: data.map((_, i) => i.toString()),
-              datasets: [
-                {
-                  label: "CPU Usage (%)",
-                  data: data.map(d => d.cpu_usage),
-                  borderColor: "rgba(75,192,192,1)",
-                  fill: false,
-                },
-              ],
+              labels: data.map((_, i) => String(i)),
+              datasets: [{
+                label: "CPU Usage (%)",
+                data: data.map((d) => d.cpu_usage),
+                borderColor: "#7c9cff",
+                backgroundColor: "rgba(124,156,255,0.15)",
+                fill: true,
+                tension: 0.35,
+                pointRadius: 0,
+              }],
             }}
           />
         </div>
       )}
-    </main>
+    </div>
   );
 }
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
+function Stat({ label, value }: { label: string; value?: string | null }) {
   return (
-    <div className="bg-white p-6 rounded-xl shadow-lg text-center">
-      <h3 className="text-2xl font-semibold text-gray-800 mb-2">{title}</h3>
-      <div className="text-gray-500 text-lg">{children}</div>
+    <div className="card !p-4 sm:!p-5">
+      <div className="text-xs text-slate-400 sm:text-sm">{label}</div>
+      <div className="mt-1 break-words text-lg font-semibold text-white sm:text-xl">{value || "…"}</div>
     </div>
   );
 }
